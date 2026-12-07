@@ -8,8 +8,14 @@
 __pycache__/
 *.py[oc]
 
-# --- binary dependencies downloaded separately -----------------------------------
-OpenBLAS-0.3.34-x64/
+# --- binary dependencies ---------------------------------------------------------
+# build.rs hard-links OpenBLAS, so the import library and the runtime DLL are
+# committed (51 MB). The static `libopenblas.a` variants and the zip stay out.
+/OpenBLAS-0.3.34-x64/**
+!/OpenBLAS-0.3.34-x64/bin/
+!/OpenBLAS-0.3.34-x64/bin/libopenblas.dll
+!/OpenBLAS-0.3.34-x64/lib/
+!/OpenBLAS-0.3.34-x64/lib/libopenblas.lib
 OpenBLAS-0.3.34-x64.zip
 AOCL_Windows-setup-5.3.0-AMD.exe
 
