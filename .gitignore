@@ -1,0 +1,44 @@
+# --- build artefacts and caches -------------------------------------------------
+/app/calc/node_modules/
+/app/calc/dist/
+/app/calc/src-tauri/target/
+/app/calc/public/pyodide/
+/app/*/__pycache__/
+.venv/
+__pycache__/
+*.py[oc]
+
+# --- binary dependencies downloaded separately -----------------------------------
+OpenBLAS-0.3.34-x64/
+OpenBLAS-0.3.34-x64.zip
+AOCL_Windows-setup-5.3.0-AMD.exe
+
+# --- tournament data: belongs to the organisers, not redistributed ---------------
+/прямаязадача/
+/Данные для обратной задачи/
+Данные_для_прямой_задачи*.7z
+Данные_для_обратной_задачи.7z
+Постановка_задачи_2026.pdf
+
+# --- solver output directories (large xlsx) --------------------------------------
+/app/*
+!/app/calc/
+/out/
+
+# --- intermediate render junk from report/make_pptx.py ---------------------------
+report/_deck_render/
+report/_deck_eq/
+
+# --- tooling / editor scratch ----------------------------------------------------
+.obsidian/
+.commandcode/
+presentation/
+googletest.py
+googletest_notes.md
+help.md
+help.pdf
+help.pptx
+Без названия.md
+
+# --- Office lock files -----------------------------------------------------------
+~$*

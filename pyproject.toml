@@ -1,0 +1,27 @@
+[project]
+name = "hakaton"
+version = "0.1.0"
+description = "2D heat transfer model for a sedimentary basin (Academic Tournament 2026)"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [
+    { name = "Danya300" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.1",
+    "pyqt5==5.15.11",
+    "pyqt5-qt5==5.15.2",
+    "pyqtgraph>=0.14.0",
+    "scipy>=1.18.1",
+]
+
+[project.scripts]
+hakaton = "hakaton:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>2D Basin Viewer</title>
+  </head>
+
+  <body>
+    <div id="app">
+      <header id="toolbar">
+        <button id="folderButton" class="primary" disabled>
+          Выбрать папку с .xlsx
+        </button>
+        <button id="filesButton" disabled>Выбрать файлы</button>
+        <span id="folderLabel" class="folder" title=""></span>
+
+        <span class="separator"></span>
+
+        <label for="propSelect">Свойство</label>
+        <select id="propSelect" disabled></select>
+
+        <span class="separator"></span>
+
+        <div class="time-nav">
+          <button id="prevButton" disabled title="Предыдущий шаг (←)">◀</button>
+          <span id="timeLabel">—</span>
+          <button id="nextButton" disabled title="Следующий шаг (→)">▶</button>
+        </div>
+
+        <label for="modeSelect">Профиль</label>
+        <select id="modeSelect" disabled>
+          <option>Aver</option>
+          <option>Top→Bot</option>
+        </select>
+
+        <button id="burialButton" disabled>Burial Plot</button>
+        <label class="check" title="Калибровка под первый эталон: λ_halite×1.15, A_Ro×1.6">
+          <input id="calibratedCheck" type="checkbox" checked />
+          Калибровка
+        </label>
+        <button id="computeButton" disabled>Посчитать (CPU)</button>
+        <button id="queryButton" disabled>Консоль запросов</button>
+        <button id="settingsButton">Настройки</button>
+        <button id="resetButton" title="Сброс масштаба (Home)">Сброс вида</button>
+
+        <span id="backendBadge" class="badge">инициализация…</span>
+        <span id="status" class="status">Загрузка Pyodide…</span>
+      </header>
+
+      <div id="progressPanel" hidden>
+        <div id="progressLabel"></div>
+        <div class="progress-track"><div id="progressFill"></div></div>
+      </div>
+
+      <div id="content">
+        <aside id="filePanel">
+          <div class="panel-title">Файлы</div>
+          <ul id="fileList"></ul>
+        </aside>
+
+        <div id="plotArea">
+          <canvas id="sectionCanvas"></canvas>
+          <canvas id="overlayCanvas"></canvas>
+        </div>
+
+        <canvas id="colorbarCanvas"></canvas>
+        <canvas id="profileCanvas"></canvas>
+      </div>
+
+      <div id="info"></div>
+    </div>
+
+    <div id="dropOverlay" hidden>
+      <div class="drop-card">
+        <strong>Используйте кнопки в панели</strong>
+        <span>«Выбрать папку с .xlsx» или «Выбрать файлы»</span>
+      </div>
+    </div>
+
+    <dialog id="settingsDialog">
+      <div class="settings-body">
+        <h2>Настройки</h2>
+        <p class="settings-author">Создатель: <strong>Даниил Алёшин</strong>, Архангельск</p>
+        <p>
+          <a href="https://vk.ru/daniil212122" target="_blank" rel="noreferrer">
+            vk.ru/daniil212122
+          </a>
+        </p>
+
+        <h3>Движок расчёта</h3>
+        <div class="engine-buttons">
+          <button id="cpuEngineButton">CPU (Rust)</button>
+          <button id="gpuWgpuEngineButton">GPU (wgpu)</button>
+          <button id="gpuEngineButton">GPU.js (тест)</button>
+        </div>
+        <p id="engineStatus" class="hint">
+          CPU — основной неявный 2D-решатель. GPU (wgpu) — экспериментальный
+          вертикально-неявный решатель с латеральными Picard-итерациями:
+          работает быстро, но по точности пока уступает CPU. GPU.js — только
+          бенчмарк теплового ядра (без данных — 1024×1024), не расчёт модели.
+        </p>
+
+        <p class="hint">
+          Выбор CPU/GPU в настройках применяется кнопкой «Посчитать (CPU)» или
+          «Посчитать (GPU wgpu)»: кнопка запускает именно выбранный движок и
+          сохраняет Temperature_calc.xlsx и
+          Sweeney_Burnham_1990_EASY_Ro_calc.xlsx в папку с исходными файлами. Загрузка данных и графики считаются в Pyodide
+          (polars + pyarrow + duckdb); «Догрузить анализ» добавляет matplotlib,
+          scikit-image, xarray, scikit-learn и statsmodels.
+        </p>
+      </div>
+      <div class="dialog-bar">
+        <span class="hint">Кнопка «Посчитать» — в панели сверху</span>
+        <button id="preloadButton" disabled>Догрузить анализ</button>
+        <button id="settingsClose">Закрыть</button>
+      </div>
+    </dialog>
+
+    <dialog id="queryDialog">
+      <div class="query-body">
+        <div class="query-head">
+          <h2>SQL</h2>
+          <select id="queryEngine">
+            <option value="duckdb">DuckDB</option>
+            <option value="polars">Polars SQL</option>
+          </select>
+          <span class="hint">
+            DuckDB: dataset / read_parquet('/work/dataset.parquet') · Polars:
+            dataset / parquet
+          </span>
+        </div>
+        <textarea id="queryInput" spellcheck="false">SELECT * FROM dataset LIMIT 50;</textarea>
+        <div class="query-bar">
+          <button id="queryRun" class="primary">Выполнить</button>
+          <span id="queryStatus" class="hint"></span>
+          <button id="queryClose">Закрыть</button>
+        </div>
+        <div id="queryResult" class="query-result"></div>
+      </div>
+    </dialog>
+
+    <dialog id="burialDialog">
+      <div class="burial-stack">
+        <canvas id="burialCanvas"></canvas>
+        <canvas id="burialOverlayCanvas"></canvas>
+      </div>
+      <div class="dialog-bar">
+        <span class="hint">Интерполяция горизонтов — scipy.linalg.lapack.dgelsd</span>
+        <button id="burialClose">Закрыть</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
